@@ -1,0 +1,144 @@
+	
+
+PROJECT OUTLINE
+BSc Computer Science
+
+
+
+
+Automating the Identification of Virtual Assets in the Information Environment
+
+
+
+
+
+
+Author: YU Shijie*
+
+Supervisor: Williams, Joseph
+ 
+1.	INTRODUCTION
+1.1	Project Idea and Motivation
+The modern Information Environment extends far beyond physical hardware, encompassing software, data, personnel credentials, and organisational reputation. This proliferation of virtual assets creates a critical challenge: Chief Information Officers (CIOs) cannot secure what they cannot see. Current asset management practices remain manual, fragmented, and ill-suited for dynamic cloud-native architectures, leading to dangerous visibility gaps during incident response. This project addresses the foundational problem of automated asset identification as a prerequisite for robust cyber security governance.
+
+My motivation for this research is rooted in a fundamental insight: true situational awareness of one's assets is the foundation of strategic agility. Initial exposure to this problem stemmed from observing how a lack of precise asset knowledge created a environment of uncertainty, where planning the next security enhancement or system upgrade felt like navigating blindfolded. This sparked the realisation that without a complete and dynamic inventory, an organisation cannot accurately determine the limits of its defensive capabilities or the potential scope of its growth. The inability to answer seemingly simple questions—"What is our total attack surface?" or "Can this infrastructure support a zero-trust architecture?"—stems directly from this deficit. This project represents an opportunity to eliminate that ambiguity, replacing assumption with certainty and enabling data-driven strategic planning. Furthermore, undertaking this research provides a valuable academic and technical growth path, offering deep learning in cyber security operations, advanced systems development, and empirical research methodologies.
+1.2	Project Aims, Objectives and Targets
+Aim:  To design, implement, and evaluate a prototype system that automates the discovery and identification of virtual assets within a controlled information environment, thereby demonstrating measurable improvements in cyber situational awareness and threat response readiness. Objective – a specific, tangible proven achievement 
+
+Objectives:  
+  Research Objective: To systematically investigate and critically compare contemporary methodologies, international standards (e.g., ISO/IEC 27001, NIST SP 800-53), and enabling technologies for virtual asset identification, culminating in a justified architectural design.
+
+Development Objective: To create a functional prototype system capable of passively discovering virtual assets from network traffic, actively enriching asset data via API integration, and maintaining a canonical asset repository with automated correlation and deduplication logic.
+
+
+Evaluation Objective: To empirically assess the prototype's effectiveness (asset coverage and identification accuracy) and operational efficiency (discovery speed and resource overhead) through a series of controlled laboratory experiments against a defined manual baseline.
+Targets (Success Indicators):
+Development: Delivery of a working prototype that successfully identifies and classifies a minimum of 95% of 20 pre-deployed, diverse virtual asset types (e.g., Docker containers, microservices APIs, test databases) within a laboratory network, achieving <3% false positives. RESOURCE ANALYSIS 
+Evaluation: Production of a formal lab report demonstrating that the automated system reduces mean-time-to-asset-discovery by at least 60% compared to a manual process, supported by statistical analysis (e.g., paired t-test, p < 0.05).
+2.	RESOURCE ANALYSIS
+A comprehensive literature review was conducted to identify viable technical strategies for automating virtual asset identification, focusing on solutions suitable for hybrid and cloud-native environments. Four primary approaches were contrasted: Active Scanning, Passive Monitoring, and Agent-Based Collection.
+
+Active Scanning (e.g., Nmap, OpenVAS) offers rapid enumeration but is inherently intrusive and fails to detect ephemeral or transient assets like short-lived containers (Ahmed et al., 2021). Its dependency on open ports and its generation of network noise render it incomplete for virtual asset discovery in dynamic systems.
+
+Passive Monitoring (e.g., Zeek, Packetbeat) provides non-intrusive discovery by analysing live traffic. Its strength lies in observing actual communications, revealing dependencies and shadow IT (Zhang et al., 2019). However, its weakness is data volume and limited contextual enrichment; it identifies IP-to-IP flows but not the logical asset name or business function.
+
+Agent-Based Collection (e.g., Osquery, Wazuh) delivers rich, high-fidelity data from endpoints. While powerful, the deployment and management overhead of agents on every virtual asset is a significant operational burden and may be impossible in serverless or PaaS environments (Sharma & Pandey, 2020). This creates a scalability weakness.
+3.	PROJECT PLAN
+3.1	Project Work Description
+The project is structured into 11 major tasks, decomposed into sub-tasks of no more than two weeks duration, each with a measurable outcome. The work directly maps to the three core objectives.
+Key Tasks & Sub-tasks:
+•	T1: Project Initiation (Weeks 1-2): Finalise scope with supervisor (milestone); Configure dedicated lab PC with VMware Workstation, Linux VMs, and Git repository. Deliverable: Approved scope document; functional dev environment.
+•	T2: Literature & Technology Review (Weeks 2-4): Conduct systematic literature search; Evaluate and select core technologies (Zeek 6.0, Python 3.11, Neo4j, Docker). Deliverable: Literature review report; Technology selection matrix.
+•	T3: Requirements Analysis (Weeks 4-5): Define a 10-category taxonomy for virtual assets; Specify functional (e.g., discover, correlate) and non-functional (e.g., <100ms latency) requirements. Deliverable: Requirements specification v1.0.
+•	T4: System Design (Weeks 5-7): Design component architecture (Listener, Enricher, Correlator, Repository); Design graph data model for assets and relationships. Deliverable: System design document with sequence diagrams.
+•	T5: Core Component Development (Weeks 7-10): T5.1: Develop Zeek script to parse logs and emit asset events; T5.2: Develop Python API client for VMware vSphere; T5.3: Build data ingestion pipeline. Deliverable: Working code for two modules; Unit test coverage >70%.
+•	T6: Correlation Engine & Integration (Weeks 10-12): Implement deduplication logic using fuzzy matching; Integrate all modules; Build RESTful API for asset queries. Deliverable: Integrated prototype Alpha v0.5.
+•	T7: Prototype Refinement (Weeks 12-13): Develop simple web dashboard (Flask/Streamlit); Conduct alpha testing; Bug fixing and performance tuning. Deliverable: Prototype Beta v1.0; Performance benchmark report.
+•	T8: Experiment Design (Weeks 13-14): Design network topology using GNS3; Define 20 test asset scenarios; Script the manual baseline process. Deliverable: Experiment plan and scripts.
+•	T9: Experiment Execution (Weeks 14-15): Deploy 20 diverse virtual assets; Run automated vs. manual discovery; Collect data (time, coverage, accuracy). Deliverable: Raw experimental dataset in CSV format.
+•	T10: Data Analysis & Evaluation (Week 15): Perform statistical analysis using Python SciPy; Compare results against targets. Deliverable: Evaluation report with graphs.
+•	T11: Dissertation & Submission (Weeks 15-16): Draft chapters 1-3 (Intro, Lit, Design); Draft chapters 4-5 (Impl, Eval); Final review & submission. Deliverable: Complete dissertation draft; Final submitted PDF.
+Risks & Challenges:
+•	T2.1 (Literature Overload): Risk of getting lost in peripheral research. Mitigation: Use PRISMA methodology; Weekly supervisor check-ins to validate direction.
+•	T5.1 (Zeek Scripting): Risk of misinterpreting network traffic. Mitigation: Validate scripts against PCAPs from publicly available datasets; Perform unit tests with known traffic patterns.
+•	T9.2 (Lab Instability): Risk of VM crashes corrupting experiment data. Mitigation: Automated snapshotting; Run each experiment 3 times; Schedule during off-peak hours.
+•	Critical Dependency: T4 (System Design) must be complete before T5 begins; any delay here compresses development. Mitigation: Start architectural sketches in parallel with T3; Weekly design reviews.
+
+4.	REFERENCES
+Ahmed, M., Khattak, H.A.R., Khan, M.K. and Iqbal, F., (2021). 'Active scanning vs. passive monitoring: A comparative analysis for IoT asset discovery', Computers & Security, 108, p.102350.
+Barr, J., (2018). 'AWS Config vs. Azure Resource Graph'. AWS News Blog. Available at: https://aws.amazon.com/blogs/aws/ (Accessed: 10 November 2025).
+International Organization for Standardization (ISO) (2013) ISO/IEC 27001:2013 Information technology — Security techniques — Information security management systems — Requirements. Geneva: ISO.
+NIST (2020) SP 800-53 Rev. 5: Security and Privacy Controls for Information Systems and Organizations. Gaithersburg, MD: National Institute of Standards and Technology.
+Sharma, A. and Pandey, S.K., (2020). 'A survey on agent-based resource monitoring in cloud computing', Journal of Network and Computer Applications, 169, p.102786.
+Zhang, L., Li, J., Mu, Y. and Wang, G., (2019). 'A survey of IT asset management: Towards intelligent automation', IEEE Communications Surveys & Tutorials, 21(2), pp.1823-1848.
+APPENDIX A: Gantt Chart
+Provide a Gantt Chart that supports the statements made in Section 2. The Gantt chart should be your best estimate of the workload expected in undertaking the project. This may change over the lifetime of the project and should identify a level and quantity of effort relevant to the 300 hours of quality work expected in achieving a successful academic outcome to the project.
+
+ 
+APPENDIX B: Project Resources Checklist
+This form must be submitted with the Project Outline, even if NO special requirements are required.
+Please PRINT all information CLEARLY
+Student’s Name:	YU Shijie
+SRN:	24114873
+Project Title:	Automating the Identification of Virtual Assets in the Information Environment
+Supervisor’s Name:	Stilianos Vidalis
+Date:	7 November 2025
+
+Please enter your best estimates for the information requested. Changes can be made later.
+
+1	
+Specialist laboratory PC required?
+		NO
+2	If the answer to 1 is Yes, will you require any special hardware installed/attached?
+
+If YES, please specify below:		NO
+3	Do you require access to specialist systems and/or hardware (Database Servers, Network Hardware, Robotics, etc)?
+
+If YES, please specify below:
+
+
+
+	YES	
+4	Will you require specific software?
+
+If YES, please specify below:
+	YES	NO
+5	Are there other resources required, not covered above?
+
+If YES, please specify below:		NO
+ 
+APPENDIX C: Ethics Checklist
+Please enter your best estimates for the information requested. Changes can be made later.
+
+
+Ethical Issues
+1	Will your work involve human subjects, e.g., survey, interview, experiment, etc. This includes friends and family.		NO
+
+If the answers to questions 1 is YES, the proposed work must be submitted for approval to the Ethics Committee BEFORE work proceeds. Consult your supervisor and review the UH Ethics Approval Canvas Module for information on the procedures.
+ 
+APPENDIX D: Risk Register
+Please enter your best estimates for the information requested. Changes can be made later.
+Please PRINT all information CLEARLY
+Student’s Name:	YU Shijie
+SRN:	24114873
+Project Title:	Automating the Identification of Virtual Assets in the Information Environment
+Supervisor’s Name:	Williams, Joseph
+Date:	7 November 2025
+
+Please enter your best estimates for the information requested.
+In the table below emter
+•	the task should relate to a sub-task or a component of a sub-task identified in Section 2
+•	the identified potential risk associated with this task
+•	the mitigation to that risk
+•	The likelyhood of the risk occuring (low, medium, high)
+•	The severity to the project if the risk occurred (low, medium, high)
+
+Task	Associated Risk	Mitigation Process	Liklihood	Severity
+T2.1: Literature Review	Information overload causing analysis paralysis and missed seminal work.	Adhere to PRISMA methodology; Use reference management software (Zotero); Fortnightly progress reviews with supervisor to prune scope.	Medium	Medium
+T5.1: Zeek Script Development	Incorrect traffic parsing logic leads to missed asset detection, requiring rework.	Validate scripts against PCAPs from publicly available datasets (e.g., Stratosphere Lab); Perform unit tests with known traffic patterns.	Medium	High
+T6.1: Correlation Engine	Deduplication algorithm fails with high false-negative rate, corrupting asset repository integrity.
+	Implement a simple heuristic-based POC first; Use real-world-like lab data for tuning; Allocate 10% extra time in schedule for algorithm refinement.	Low	High
+T9.2: Experiment Execution	Lab network instability or VM crashes during 3-hour experiment corrupt data and waste time.	Automated VM snapshotting before each run; Run each experiment scenario 3 times for redundancy; Schedule during off-peak hours.	Low	High
+T11.1: Dissertation Writing	Scope creep in analysis chapter leads to missed submission deadline.	Strict chapter word count limits; Use the Gantt chart as a non-negotiable deadline tracker; Submit draft of Chapter 4 by end of Week 15.	Low	High
+
+Add as many rows as needed

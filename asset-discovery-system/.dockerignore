@@ -1,0 +1,50 @@
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info
+dist
+build
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Docs — skip, not needed inside the image
+docs/
+*.md
+
+# Data — mounted via volumes at runtime
+data/logs/*
+data/pcap/*
+!data/logs/.gitkeep
+!data/pcap/.gitkeep
+
+# Misc
+.DS_Store
+*.log
+*.tmp
+*.bak

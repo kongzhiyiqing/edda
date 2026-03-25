@@ -1,0 +1,168 @@
+@startuml EDDA_UseCase_Diagram
+
+!define RECTANGLE class
+
+skinparam backgroundColor #FEFEFE
+skinparam componentStyle rectangle
+skinparam defaultTextAlignment center
+skinparam wrapWidth 200
+
+skinparam actor {
+    BackgroundColor #E3F2FD
+    BorderColor #1976D2
+    ArrowColor #1976D2
+}
+
+skinparam usecase {
+    BackgroundColor #FFF3E0
+    BorderColor #F57C00
+    ArrowColor #F57C00
+}
+
+skinparam rectangle {
+    BackgroundColor #F5F5F5
+    BorderColor #616161
+}
+
+title EDDA 虚拟资产发现系统 - 用例图\nVirtual Asset Discovery System Use Case Diagram
+
+' ===== Actors =====
+actor "系统管理员\nSystem Admin" as Admin #E3F2FD
+actor "安全分析师\nSecurity Analyst" as Analyst #E3F2FD
+actor "外部系统\nExternal Systems" as External #E8F5E9
+
+' ===== System Boundary =====
+rectangle "EDDA 虚拟资产发现系统\nVirtual Asset Discovery System" {
+
+    ' === UC1: System Management ===
+    package "系统管理\nSystem Management" as SysMgmt {
+        usecase "配置 API 连接\nConfigure API Connection" as UC_ConfigAPI
+        usecase "查看系统信息\nView System Info" as UC_SysInfo
+        usecase "切换语言\nSwitch Language" as UC_Lang
+        usecase "清除所有资产\nClear All Assets" as UC_Clear
+        usecase "导出数据\nExport Data" as UC_Export
+        usecase "导入数据\nImport Data" as UC_Import
+    }
+
+    ' === UC2: Discovery Task Management ===
+    package "发现任务管理\nDiscovery Task Management" as TaskMgmt {
+        usecase "创建 Zeek 流量发现任务\nCreate Zeek Discovery Task" as UC_Zeek
+        usecase "创建 SNMP 扫描任务\nCreate SNMP Scan Task" as UC_SNMP
+        usecase "创建 SSH 远程发现任务\nCreate SSH Discovery Task" as UC_SSH
+        usecase "创建 VMware 发现任务\nCreate VMware Discovery Task" as UC_VMware
+        usecase "执行资产关联分析\nExecute Asset Correlation" as UC_Correlate
+        usecase "查看任务状态\nView Task Status" as UC_TaskStatus
+        usecase "取消/重试任务\nCancel/Retry Task" as UC_TaskControl
+    }
+
+    ' === UC3: Asset Management ===
+    package "资产管理\nAsset Management" as AssetMgmt {
+        usecase "查看资产列表\nView Asset List" as UC_AssetList
+        usecase "搜索资产\nSearch Assets" as UC_Search
+        usecase "筛选资产\nFilter Assets" as UC_Filter
+        usecase "查看资产详情\nView Asset Details" as UC_AssetDetail
+        usecase "管理资产标签\nManage Asset Tags" as UC_Tags
+        usecase "查看关联资产\nView Related Assets" as UC_Related
+    }
+
+    ' === UC4: Network Topology ===
+    package "网络拓扑可视化\nNetwork Topology" as Topology {
+        usecase "查看拓扑图\nView Topology" as UC_TopoView
+        usecase "切换布局模式\nSwitch Layout" as UC_Layout
+        usecase "节点拖拽调整\nDrag Nodes" as UC_Drag
+        usecase "执行最短路径分析\nShortest Path Analysis" as UC_ShortestPath
+        usecase "识别关键资产\nIdentify Critical Assets" as UC_Critical
+        usecase "检测孤立资产\nDetect Isolated Assets" as UC_Isolated
+    }
+
+    ' === UC5: Statistical Analysis ===
+    package "统计分析\nStatistical Analysis" as Stats {
+        usecase "查看系统总览\nView System Overview" as UC_Overview
+        usecase "资产分布统计\nAsset Distribution Stats" as UC_Distribution
+        usecase "子网分布分析\nSubnet Distribution" as UC_Subnet
+        usecase "端口服务统计\nPort Service Stats" as UC_Ports
+        usecase "风险分析\nRisk Analysis" as UC_Risk
+    }
+
+    ' === UC6: Data Collection (System Internal) ===
+    package "数据采集\nData Collection" as Collection #E8F5E9 {
+        usecase "被动流量分析\nPassive Traffic Analysis" as UC_Passive
+        usecase "主动 API 扫描\nActive API Scanning" as UC_Active
+        usecase "资产数据去重\nAsset Deduplication" as UC_Dedup
+    }
+}
+
+' ===== Relationships: Admin =====
+Admin --> UC_ConfigAPI
+Admin --> UC_SysInfo
+Admin --> UC_Lang
+Admin --> UC_Clear
+Admin --> UC_Export
+Admin --> UC_Import
+
+' ===== Relationships: Analyst =====
+Analyst --> UC_Zeek
+Analyst --> UC_SNMP
+Analyst --> UC_SSH
+Analyst --> UC_VMware
+Analyst --> UC_Correlate
+Analyst --> UC_TaskStatus
+Analyst --> UC_TaskControl
+
+Analyst --> UC_AssetList
+Analyst --> UC_Search
+Analyst --> UC_Filter
+Analyst --> UC_AssetDetail
+Analyst --> UC_Tags
+Analyst --> UC_Related
+
+Analyst --> UC_TopoView
+Analyst --> UC_Layout
+Analyst --> UC_Drag
+Analyst --> UC_ShortestPath
+Analyst --> UC_Critical
+Analyst --> UC_Isolated
+
+Analyst --> UC_Overview
+Analyst --> UC_Distribution
+Analyst --> UC_Subnet
+Analyst --> UC_Ports
+Analyst --> UC_Risk
+
+' ===== Relationships: Include (Task → Collection) =====
+UC_Zeek ..> UC_Passive : <<include>>
+UC_SNMP ..> UC_Active : <<include>>
+UC_SSH ..> UC_Active : <<include>>
+UC_VMware ..> UC_Active : <<include>>
+UC_Correlate ..> UC_Dedup : <<include>>
+
+' ===== Relationships: Include (Asset Management) =====
+UC_AssetList ..> UC_Search : <<include>>
+UC_AssetDetail ..> UC_Related : <<include>>
+
+' ===== Relationships: Extend =====
+UC_Filter ..> UC_AssetList : <<extend>>
+UC_Tags ..> UC_AssetDetail : <<extend>>
+
+' ===== Relationships: External Systems =====
+External --> UC_Active : VMware API\nSNMP Protocol\nSSH Protocol
+
+note right of UC_Passive
+  通过 Zeek 分析网络流量日志
+  Analyze network traffic logs via Zeek
+end note
+
+note right of UC_Dedup
+  基于 IP/MAC/主机名
+  多维度关联去重
+  Multi-dimensional correlation
+  based on IP/MAC/hostname
+end note
+
+note bottom of UC_Risk
+  识别高风险端口
+  SSH, Telnet, RDP 等
+  Identify high-risk ports
+end note
+
+@enduml

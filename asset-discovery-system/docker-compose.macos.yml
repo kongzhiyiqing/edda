@@ -1,0 +1,43 @@
+# On Mac, Docker can’t see real NICs well — run Zeek on the host; this stack is mostly a log-chomping Python sidecar.
+
+version: '3.8'
+
+services:
+  # Point host Zeek’s logs here if you’re processing inside Docker.
+  zeek-processor:
+    image: python:3.11-slim
+    container_name: asset-discovery-zeek-processor
+    restart: "no"
+    volumes:
+      - ./data/logs/zeek:/logs:ro
+      - ./scripts:/scripts:ro
+    working_dir: /scripts
+    command: >
+      sh -c "
+        pip install requests -q &&
+        echo 'Zeek log processor container up' &&
+        echo 'On host (repo root): ./scripts/macos/run_capture_pipeline.sh   # Zeek + processor' &&
+        tail -f /dev/null
+      "
+    profiles:
+      - zeek-helper
+    networks:
+      - asset-discovery-network
+
+  # Plan B: Zeek fully in Docker — you only see container-net traffic
+  zeek-bridge:
+    image: zeek/zeek:latest
+    container_name: asset-discovery-zeek-bridge
+    restart: unless-stopped
+    # bridge mode ≠ full host visibility
+    networks:
+      - asset-discovery-network
+    volumes:
+      - ./data/logs/zeek-bridge:/usr/local/zeek/logs
+    command: >
+      sh -c "
+        echo 'Watching container-to-container traffic...' &&
+        zeek -i eth0 local 2>&1 | tee /usr/local/zeek/logs/zeek.log
+      "
+    profiles:
+      - zeek-bridge

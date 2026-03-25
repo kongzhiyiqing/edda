@@ -1,0 +1,132 @@
+version: '3.8'
+
+services:
+  # Neo4j
+  neo4j:
+    image: neo4j:latest
+    container_name: asset-discovery-neo4j
+    restart: unless-stopped
+    ports:
+      - "7474:7474"  # Web console
+      - "7687:7687"  # bolt
+    environment:
+      - NEO4J_AUTH=neo4j/password
+      - NEO4J_dbms_memory_heap_initial__size=512m
+      - NEO4J_dbms_memory_heap_max__size=2G
+      - NEO4J_dbms_memory_pagecache_size=512m
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+    networks:
+      - asset-discovery-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:7474"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis — nice to have, not mandatory
+  redis:
+    image: redis:7-alpine
+    container_name: asset-discovery-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - asset-discovery-network
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # API
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: api
+    container_name: asset-discovery-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - NEO4J_URI=bolt://neo4j:7687
+      - NEO4J_USERNAME=neo4j
+      - NEO4J_PASSWORD=password
+      - NEO4J_DATABASE=neo4j
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      # Don’t write pyc
+      - PYTHONDONTWRITEBYTECODE=1
+    depends_on:
+      neo4j:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - asset-discovery-network
+    volumes:
+      # bind-mount code so edits apply without rebuild
+      - ./src:/app/src:ro
+      - ./config:/app/config:ro
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Streamlit
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: web
+    container_name: asset-discovery-web
+    restart: unless-stopped
+    ports:
+      - "8501:8501"
+    environment:
+      - API_BASE_URL=http://api:8000
+      # Don’t write pyc
+      - PYTHONDONTWRITEBYTECODE=1
+    depends_on:
+      - api
+    networks:
+      - asset-discovery-network
+    volumes:
+      # bind-mount code so edits apply without rebuild
+      - ./src:/app/src:ro
+      - ./config:/app/config:ro
+
+  # Zeek container (started only after packet capture)
+  zeek:
+    image: zeek/zeek:latest
+    container_name: asset-discovery-zeek
+    restart: unless-stopped
+    privileged: true  # packet capture needs caps; don’t ask why
+    network_mode: host  # fewer port-mapping headaches
+    volumes:
+      - ./data/logs/zeek:/usr/local/zeek/logs
+      - ./config/zeek:/usr/local/zeek/share/zeek/site
+    command: /usr/local/zeek/bin/zeek -i eth0 local
+    profiles:
+      - zeek  # only when you use the zeek profile
+
+volumes:
+  neo4j_data:
+    driver: local
+  neo4j_logs:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  asset-discovery-network:
+    driver: bridge

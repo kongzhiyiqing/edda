@@ -1,0 +1,235 @@
+{
+  "description": "演示数据 - 模拟企业网络环境",
+  "network_range": "192.168.1.0/24",
+  "assets": [
+    {
+      "name": "core-switch-01",
+      "asset_type": "network_device",
+      "ip_address": "192.168.1.1",
+      "mac_address": "00:11:22:33:44:01",
+      "vendor": "Cisco",
+      "model": "Catalyst 3850",
+      "services": [
+        {"port": 23, "protocol": "tcp", "service": "Telnet"},
+        {"port": 161, "protocol": "udp", "service": "SNMP"}
+      ],
+      "description": "核心交换机"
+    },
+    {
+      "name": "edge-router-01",
+      "asset_type": "network_device",
+      "ip_address": "192.168.1.2",
+      "mac_address": "00:11:22:33:44:02",
+      "vendor": "Juniper",
+      "model": "SRX345",
+      "services": [
+        {"port": 22, "protocol": "tcp", "service": "SSH"},
+        {"port": 443, "protocol": "tcp", "service": "HTTPS"}
+      ],
+      "description": "边界路由器"
+    },
+    {
+      "name": "web-server-01",
+      "asset_type": "server",
+      "ip_address": "192.168.1.10",
+      "mac_address": "00:11:22:33:44:10",
+      "os_type": "Linux",
+      "os_version": "Ubuntu 22.04 LTS",
+      "services": [
+        {"port": 80, "protocol": "tcp", "service": "HTTP"},
+        {"port": 443, "protocol": "tcp", "service": "HTTPS"},
+        {"port": 22, "protocol": "tcp", "service": "SSH"}
+      ],
+      "hardware": {"cpu": "Intel Xeon", "memory_gb": 32, "disk_gb": 500},
+      "description": "主 Web 服务器"
+    },
+    {
+      "name": "app-server-01",
+      "asset_type": "server",
+      "ip_address": "192.168.1.11",
+      "mac_address": "00:11:22:33:44:11",
+      "os_type": "Linux",
+      "os_version": "Ubuntu 20.04 LTS",
+      "services": [
+        {"port": 8080, "protocol": "tcp", "service": "Tomcat"},
+        {"port": 22, "protocol": "tcp", "service": "SSH"}
+      ],
+      "hardware": {"cpu": "Intel Xeon", "memory_gb": 64, "disk_gb": 1000},
+      "description": "应用服务器"
+    },
+    {
+      "name": "db-server-01",
+      "asset_type": "server",
+      "ip_address": "192.168.1.12",
+      "mac_address": "00:11:22:33:44:12",
+      "os_type": "Linux",
+      "os_version": "CentOS 8",
+      "services": [
+        {"port": 3306, "protocol": "tcp", "service": "MySQL"},
+        {"port": 5432, "protocol": "tcp", "service": "PostgreSQL"},
+        {"port": 22, "protocol": "tcp", "service": "SSH"}
+      ],
+      "hardware": {"cpu": "Intel Xeon", "memory_gb": 128, "disk_gb": 2000},
+      "description": "数据库服务器"
+    },
+    {
+      "name": "vm-dev-01",
+      "asset_type": "virtual_machine",
+      "ip_address": "192.168.1.20",
+      "mac_address": "00:11:22:33:44:20",
+      "os_type": "Windows",
+      "os_version": "Windows Server 2019",
+      "services": [
+        {"port": 3389, "protocol": "tcp", "service": "RDP"},
+        {"port": 5985, "protocol": "tcp", "service": "WinRM"}
+      ],
+      "hardware": {"cpu": "4 vCPU", "memory_gb": 16, "disk_gb": 200},
+      "description": "开发测试 VM",
+      "parent": "esxi-host-01"
+    },
+    {
+      "name": "vm-test-01",
+      "asset_type": "virtual_machine",
+      "ip_address": "192.168.1.21",
+      "mac_address": "00:11:22:33:44:21",
+      "os_type": "Linux",
+      "os_version": "Ubuntu 22.04",
+      "services": [
+        {"port": 22, "protocol": "tcp", "service": "SSH"}
+      ],
+      "hardware": {"cpu": "2 vCPU", "memory_gb": 8, "disk_gb": 100},
+      "description": "测试环境 VM",
+      "parent": "esxi-host-01"
+    },
+    {
+      "name": "docker-host-01",
+      "asset_type": "server",
+      "ip_address": "192.168.1.30",
+      "mac_address": "00:11:22:33:44:30",
+      "os_type": "Linux",
+      "os_version": "Ubuntu 22.04 LTS",
+      "services": [
+        {"port": 2376, "protocol": "tcp", "service": "Docker"},
+        {"port": 22, "protocol": "tcp", "service": "SSH"}
+      ],
+      "containers": [
+        {"name": "nginx-proxy", "image": "nginx:alpine", "ports": ["80:80", "443:443"]},
+        {"name": "redis-cache", "image": "redis:7", "ports": ["6379:6379"]},
+        {"name": "prometheus", "image": "prom/prometheus", "ports": ["9090:9090"]}
+      ],
+      "description": "Docker 容器主机"
+    },
+    {
+      "name": "workstation-hr-01",
+      "asset_type": "workstation",
+      "ip_address": "192.168.1.100",
+      "mac_address": "00:11:22:33:44:50",
+      "os_type": "Windows",
+      "os_version": "Windows 11 Pro",
+      "services": [],
+      "hardware": {"cpu": "Intel i7", "memory_gb": 16, "disk_gb": 512},
+      "description": "HR 部门工作站"
+    },
+    {
+      "name": "workstation-it-01",
+      "asset_type": "workstation",
+      "ip_address": "192.168.1.101",
+      "mac_address": "00:11:22:33:44:51",
+      "os_type": "macOS",
+      "os_version": "macOS Sonoma 14.0",
+      "services": [
+        {"port": 22, "protocol": "tcp", "service": "SSH"}
+      ],
+      "hardware": {"cpu": "Apple M3", "memory_gb": 16, "disk_gb": 512},
+      "description": "IT 部门 Mac 工作站"
+    },
+    {
+      "name": "printer-floor1",
+      "asset_type": "iot_device",
+      "ip_address": "192.168.1.150",
+      "mac_address": "00:11:22:33:44:60",
+      "vendor": "HP",
+      "model": "LaserJet Pro",
+      "services": [
+        {"port": 515, "protocol": "tcp", "service": "LPD"},
+        {"port": 631, "protocol": "tcp", "service": "IPP"}
+      ],
+      "description": "一楼打印机"
+    },
+    {
+      "name": "ip-camera-entrance",
+      "asset_type": "iot_device",
+      "ip_address": "192.168.1.151",
+      "mac_address": "00:11:22:33:44:61",
+      "vendor": "Hikvision",
+      "model": "DS-2CD2143G0",
+      "services": [
+        {"port": 80, "protocol": "tcp", "service": "HTTP"},
+        {"port": 554, "protocol": "tcp", "service": "RTSP"}
+      ],
+      "description": "入口监控摄像头"
+    }
+  ],
+  "relationships": [
+    {
+      "source": "edge-router-01",
+      "target": "core-switch-01",
+      "type": "network",
+      "properties": {"connection": "uplink", "bandwidth": "10Gbps"}
+    },
+    {
+      "source": "core-switch-01",
+      "target": "web-server-01",
+      "type": "network",
+      "properties": {"vlan": "10", "port": "Gi1/0/1"}
+    },
+    {
+      "source": "core-switch-01",
+      "target": "app-server-01",
+      "type": "network",
+      "properties": {"vlan": "10", "port": "Gi1/0/2"}
+    },
+    {
+      "source": "core-switch-01",
+      "target": "db-server-01",
+      "type": "network",
+      "properties": {"vlan": "20", "port": "Gi1/0/3"}
+    },
+    {
+      "source": "app-server-01",
+      "target": "db-server-01",
+      "type": "network",
+      "properties": {"connection": "database", "port": 3306}
+    },
+    {
+      "source": "web-server-01",
+      "target": "app-server-01",
+      "type": "network",
+      "properties": {"connection": "api", "port": 8080}
+    },
+    {
+      "source": "esxi-host-01",
+      "target": "vm-dev-01",
+      "type": "parent",
+      "properties": {"resource_pool": "Development"}
+    },
+    {
+      "source": "esxi-host-01",
+      "target": "vm-test-01",
+      "type": "parent",
+      "properties": {"resource_pool": "Testing"}
+    },
+    {
+      "source": "docker-host-01",
+      "target": "vm-dev-01",
+      "type": "logical",
+      "properties": {"deployment_target": "dev"}
+    },
+    {
+      "source": "workstation-hr-01",
+      "target": "printer-floor1",
+      "type": "logical",
+      "properties": {"usage": "printing"}
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+# Drop PCAPs under data/pcap; Zeek chews them offline in-container
+
+version: '3.8'
+
+services:
+  zeek:
+    image: zeek/zeek:latest
+    container_name: asset-discovery-zeek
+    restart: "no"
+    # offline PCAP only — live capture in Docker is usually pain
+    command: >
+      sh -c "
+        if [ -f /pcap/capture.pcap ]; then
+          echo 'Analyzing PCAP file...';
+          zeek -r /pcap/capture.pcap;
+          mv *.log /usr/local/zeek/logs/;
+          echo 'Analysis complete. Logs saved.';
+        else
+          echo 'No capture.pcap found. Please add PCAP file to ./data/pcap/';
+          echo 'Waiting for file...';
+          sleep 3600;
+        fi
+      "
+    volumes:
+      - ./data/pcap:/pcap:ro
+      - ./data/logs/zeek:/usr/local/zeek/logs
+    networks:
+      - asset-discovery-network

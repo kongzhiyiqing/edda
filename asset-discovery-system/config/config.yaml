@@ -1,0 +1,111 @@
+# Main config — think twice before “tweaking” things at random
+
+system:
+  name: "Virtual Asset Discovery System"
+  version: "1.0.0"
+  environment: "development"  # dev / test / prod — you map the rest
+  log_level: "INFO"
+
+collector:
+  # Zeek log path + capture interface name
+  passive:
+    enabled: true
+    zeek_log_path: "./data/logs/zeek"
+    network_interface: "eth0"
+    log_scan_interval: 5  # seconds, polling interval
+
+  # how often active enrichment runs
+  active:
+    enabled: true
+    scan_interval: 300  # seconds, default 5 minutes
+
+vmware:
+  enabled: true
+  host: "192.168.1.10"
+  port: 443
+  username: "administrator@vsphere.local"
+  password: ""  # Don’t hard-code your password, use the environment variable VMWARE_PASSWORD
+  verify_ssl: false
+
+aws:
+  enabled: false
+  region: "us-east-1"
+  # wire up IAM or local creds if you enable this
+
+neo4j:
+  uri: "bolt://localhost:7687"
+  username: "neo4j"
+  password: ""  # Use the environment variable NEO4J_PASSWORD
+  database: "assetdb"
+
+redis:
+  enabled: false
+  host: "localhost"
+  port: 6379
+  db: 0
+
+correlator:
+  deduplication:
+    fuzzy_threshold: 0.85  # fuzzy looseness, 0–1
+    time_window: 3600  # seconds — window for one correlation batch
+
+  entity_resolution:
+    algorithm: "fuzzy"  # swap for ML later if you’re brave
+    features:
+      - "ip_address"
+      - "hostname"
+      - "mac_address"
+      - "service_port"
+
+asset_taxonomy:
+  categories:
+    - id: 1
+      name: "server"
+      display_name: "Server | 服务器"
+      attributes: ["os", "cpu", "memory", "storage"]
+    - id: 2
+      name: "container"
+      display_name: "Container | 容器"
+      attributes: ["image", "runtime", "host"]
+    - id: 3
+      name: "database"
+      display_name: "Database | 数据库"
+      attributes: ["db_type", "version", "port"]
+    - id: 4
+      name: "web_service"
+      display_name: "Web Service | Web服务"
+      attributes: ["server_type", "ssl_enabled"]
+    - id: 5
+      name: "api_endpoint"
+      display_name: "API Endpoint | API端点"
+      attributes: ["api_type", "auth_method"]
+    - id: 6
+      name: "network_device"
+      display_name: "Network Device | 网络设备"
+      attributes: ["device_type", "vendor"]
+    - id: 7
+      name: "storage"
+      display_name: "Storage | 存储系统"
+      attributes: ["storage_type", "capacity"]
+    - id: 8
+      name: "security_device"
+      display_name: "Security Device | 安全设备"
+      attributes: ["device_type", "rules_count"]
+    - id: 9
+      name: "application"
+      display_name: "Application | 应用服务"
+      attributes: ["app_name", "version", "language"]
+    - id: 10
+      name: "endpoint"
+      display_name: "Endpoint | 端点设备"
+      attributes: ["device_type", "os", "owner"]
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  cors_origins: ["http://localhost:3000", "http://localhost:8501"]
+
+web:
+  port: 8501
+  title: "Virtual Asset Discovery System | 虚拟资产发现系统"
+  refresh_interval: 30  # seconds — UI auto-refresh if the page uses it
